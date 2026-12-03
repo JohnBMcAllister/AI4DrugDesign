@@ -40,7 +40,7 @@ The compound docked into the protein binding pocket. Green sticks are pocket res
   <img src="images/Receptor_Interaction_Viewer.png" width="700" alt="Receptor interaction viewer with contact map" />
 </p>
 
-### Compound Optimization
+### Compound Optimization (WIP)
 
 Select optimization goals (solubility, metabolic stability, BBB permeability, etc.) and get AI-generated structural modification suggestions with goal-specific trade-off analysis.
 
@@ -148,7 +148,7 @@ This is fragment-based drug design, automated.
 | **Protein data** | RCSB PDB, PDBe, SIFTS (PDB-to-UniProt mapping) |
 | **Bioactivity data** | ChEMBL REST API |
 | **3D visualization** | 3Dmol.js (protein cartoons, ligand sticks, contact maps) |
-| **AI analysis** | OpenAI GPT (druggability, SAR, optimization suggestions) |
+| **AI analysis** | Anthropic Claude Sonnet 5 (druggability, SAR, optimization suggestions) |
 | **Parallelization** | ProcessPoolExecutor, CPU/RAM-aware worker scaling |
 | **UI** | Gradio with streaming progress updates |
 
@@ -157,18 +157,25 @@ This is fragment-based drug design, automated.
 ## Project Structure
 
 ```
-integrated_pipeline.py   Main Gradio app -- orchestrates the 6-step pipeline
-protein.py               Protein fetching, binding site detection, 3D viewer
-compounds.py             ChEMBL compound search and deduplication
-growmax.py               Fragment-based de novo molecule generation
-docking.py               AutoDock Vina docking setup and parallel execution
-docking_worker.py        Subprocess worker for individual compound docking
-filters.py               Lipinski Rule of 5 and ADME filtering
-detail.py                Compound detail views, pharmacophore maps, 3D viewers
-compound_optimization.py Goal-based structural optimization suggestions
-helpers.py               Logging, API clients, utility functions
-app.py                   Entry point
+app.py                       Entry point -- launches the Gradio UI
+tabs/
+  integrated_pipeline.py     Main pipeline tab -- orchestrates the 6 steps
+  compound_optimization.py   Goal-based structural optimization suggestions
+  pipeline/
+    protein.py               Protein fetching, binding site detection, 3D viewer
+    compounds.py             ChEMBL compound search and deduplication
+    growmax.py               Fragment-based de novo molecule generation
+    docking.py               AutoDock Vina setup and parallel execution
+    docking_worker.py        Subprocess worker for individual compound docking
+    filters.py               Lipinski Rule of 5 and ADME filtering
+    detail.py                Compound detail views, pharmacophore maps, AI prompt
+    helpers.py               Logging, AI client and model config, utilities
+benchmarks/                  Model comparison benchmark scripts
+docs/                        Reports, manuals, and design notes
+tests/                       pytest unit tests
 ```
+
+The model used for all AI features is set by `AI_MODEL` in `tabs/pipeline/helpers.py`. That constant is the only place a model is named — changing it changes every AI feature in the application.
 
 ---
 
@@ -211,9 +218,9 @@ app.py                   Entry point
 
 ### Environment
 
-Create a `.env` file with your OpenAI API key (used for AI-powered analysis):
+Create a `.env` file with your Anthropic API key (used for AI-powered analysis):
 ```
-OPENAI_API_KEY=sk-...
+ANTHROPIC_API_KEY=sk-ant-...
 ```
 
 ---
